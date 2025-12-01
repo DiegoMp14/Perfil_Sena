@@ -1,0 +1,246 @@
+# Perfiles con Comentarios - Aplicación .NET
+
+## Descripción del Proyecto
+
+Esta es una aplicación web desarrollada como proyecto de aprendizaje que permite a los usuarios registrarse, crear perfiles personales con foto, y realizar comentarios en los perfiles de otros usuarios. El sistema está construido con una arquitectura cliente-servidor, utilizando ASP.NET Core Web API para el backend y Blazor WebAssembly para el frontend.
+
+El objetivo principal es demostrar la implementación de un sistema CRUD completo con autenticación, manejo de imágenes en base de datos, y relaciones entre entidades usando Entity Framework Core y MySQL.
+
+## Tecnologías Utilizadas
+
+### Backend
+- ASP.NET Core Web API (.NET 8.0)
+- Entity Framework Core 9.0
+- MySQL con Pomelo.EntityFrameworkCore.MySql
+- Autenticación JWT (JSON Web Tokens)
+- BCrypt.Net para encriptación de contraseñas
+- Swagger para documentación de API
+
+### Frontend
+- Blazor WebAssembly Standalone (.NET 8.0)
+- Bootstrap 5 para estilos
+- System.Net.Http.Json para comunicación con API
+
+## Requisitos del Sistema
+
+- .NET 8.0 SDK
+- MySQL Server 8.0 o superior
+- Variable de entorno `MySQL_PSS` con la contraseña de MySQL
+- Visual Studio 2022 o Visual Studio Code (opcional)
+- Navegador web moderno
+
+## Instalación y Configuración
+
+### 1. Clonar el Repositorio
+```bash
+git clone https://github.com/RicoLancheros/PerfilesConComentarios_NET.git
+cd PerfilesConComentarios_NET
+```
+
+### 2. Configurar Variable de Entorno
+
+Asegúrate de tener la variable de entorno `MySQL_PSS` configurada con tu contraseña de MySQL.
+
+En Windows (PowerShell):
+```powershell
+$env:MySQL_PSS="tu_contraseña_aqui"
+```
+
+En Windows (CMD):
+```cmd
+set MySQL_PSS=tu_contraseña_aqui
+```
+
+Para configurarla permanentemente, agrégala en las variables de entorno del sistema.
+
+### 3. Aplicar Migraciones
+
+```bash
+cd BackendPerfiles
+dotnet ef database update
+```
+
+Esto creará automáticamente la base de datos `PerfilesDB` y las tablas necesarias.
+
+### 4. Ejecutar el Proyecto
+
+**Backend (Terminal 1):**
+```bash
+cd BackendPerfiles
+dotnet run
+```
+
+El backend se ejecutará en `http://localhost:5159`
+
+**Frontend (Terminal 2):**
+```bash
+cd FrontEndPerfiles
+dotnet run
+```
+
+El frontend se ejecutará en el puerto que se indique en la terminal.
+
+## Manual de Usuario
+
+### Registro de Usuario
+
+1. Acceder a la página principal de la aplicación
+2. Hacer clic en "Registrarse" en el menú de navegación
+3. Completar todos los campos del formulario:
+   - Nombre completo
+   - Correo electrónico
+   - Contraseña
+   - Número de teléfono
+   - Dirección
+   - Foto de perfil (opcional, máximo 5MB)
+4. Presionar el botón "Registrarse"
+5. Será redirigido a la página de inicio de sesión
+
+### Inicio de Sesión
+
+1. Hacer clic en "Login" en el menú
+2. Ingresar email y contraseña registrados
+3. Presionar "Iniciar Sesión"
+4. Será redirigido a la página principal con la sesión activa
+
+### Visualizar Perfiles
+
+La página principal muestra todos los perfiles registrados en formato de tarjetas (grid). Cada tarjeta contiene:
+- Foto de perfil o inicial del nombre
+- Nombre del usuario
+- Email
+- Teléfono
+- Dirección
+
+### Comentar en Perfiles
+
+1. Hacer clic en cualquier tarjeta de perfil o en el botón "Ver Perfil"
+2. En la página de detalle, escribir el comentario en el área de texto
+3. Presionar "Publicar Comentario"
+4. El comentario aparecerá en la lista inmediatamente
+
+### Eliminar Comentarios
+
+Solo es posible eliminar los comentarios propios. Hacer clic en el botón "Eliminar" junto al comentario y confirmar la acción.
+
+### Cerrar Sesión
+
+Hacer clic en el botón "Cerrar Sesión" en la esquina superior derecha de la página principal.
+
+## Estructura del Proyecto
+
+```
+PerfilesConComentarios_NET/
+├── BackendPerfiles/              # API REST
+│   ├── Controllers/              # Controladores de la API
+│   ├── Data/                     # DbContext y configuración
+│   ├── Models/                   # Modelos de datos
+│   ├── Migrations/               # Migraciones de EF Core
+│   └── Program.cs                # Configuración de la aplicación
+│
+├── FrontEndPerfiles/             # Aplicación Blazor WASM
+│   ├── Models/                   # Modelos del cliente
+│   ├── Services/                 # Servicios HTTP
+│   ├── Pages/                    # Páginas Razor
+│   ├── Layout/                   # Componentes de layout
+│   └── Program.cs                # Punto de entrada
+│
+└── README.md                     # Este archivo
+```
+
+## Endpoints Principales de la API
+
+### Autenticación
+- POST `/api/Auth/register` - Registrar nuevo usuario
+- POST `/api/Auth/login` - Iniciar sesión y obtener token
+
+### Perfiles
+- GET `/api/Perfiles` - Listar todos los perfiles
+- GET `/api/Perfiles/{id}` - Obtener perfil específico
+- PUT `/api/Perfiles/{id}` - Actualizar perfil (requiere autenticación)
+
+### Comentarios
+- GET `/api/Comentarios/ByPerfil/{perfilId}` - Obtener comentarios de un perfil
+- POST `/api/Comentarios` - Crear comentario (requiere autenticación)
+- DELETE `/api/Comentarios/{id}` - Eliminar comentario (requiere autenticación)
+
+## Modelo de Datos
+
+### Tabla Perfiles
+- Id (Primary Key)
+- Nombre
+- Telefono
+- Direccion
+- Email (Unique)
+- Password (hasheado con BCrypt)
+- Foto (Base64 string)
+- FechaRegistro
+
+### Tabla Comentarios
+- Id (Primary Key)
+- Contenido
+- FechaCreacion
+- PerfilId (Foreign Key)
+- UsuarioComentarioId (Foreign Key)
+
+Las relaciones están configuradas con restricción de eliminación para mantener integridad referencial.
+
+## Documentación de la API
+
+Con el backend en ejecución, acceder a Swagger UI en:
+```
+http://localhost:5159/swagger
+```
+
+## Notas de Seguridad
+
+- Las contraseñas nunca se almacenan en texto plano, se usa BCrypt para el hash
+- La autenticación se maneja mediante JWT con expiración de 60 minutos
+- Los tokens se almacenan en localStorage del navegador
+- La contraseña de MySQL se lee desde la variable de entorno `MySQL_PSS`
+- CORS está configurado para permitir comunicación entre frontend y backend
+- Solo usuarios autenticados pueden crear, editar o eliminar comentarios
+
+## Solución de Problemas Comunes
+
+**Error de conexión a MySQL:**
+Verificar que MySQL esté ejecutándose y que la variable de entorno `MySQL_PSS` esté configurada correctamente.
+
+**Error de CORS:**
+Asegurarse de que ambos proyectos (backend y frontend) estén ejecutándose simultáneamente.
+
+**Las imágenes no se cargan:**
+Verificar que el tamaño de la imagen no exceda los 5MB y que el formato sea JPG, PNG u otro formato estándar.
+
+**Error ERR_CONNECTION_REFUSED:**
+Verificar que el backend esté corriendo en `http://localhost:5159` y que el frontend apunte a esa URL.
+
+## Comandos Útiles
+
+Crear nueva migración:
+```bash
+dotnet ef migrations add NombreMigracion
+```
+
+Actualizar base de datos:
+```bash
+dotnet ef database update
+```
+
+Ejecutar con hot-reload:
+```bash
+dotnet watch run
+```
+
+Compilar el proyecto:
+```bash
+dotnet build
+```
+
+## Licencia
+
+Proyecto educativo desarrollado para SENA - Sexto Semestre
+
+## Repositorio
+
+https://github.com/RicoLancheros/PerfilesConComentarios_NET.git
